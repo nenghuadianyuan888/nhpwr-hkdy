@@ -386,7 +386,6 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
-          cname: hkdy.nhpwr.com
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
