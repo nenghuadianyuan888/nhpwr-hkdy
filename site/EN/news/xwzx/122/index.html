@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>浅析逆变电源模块出现故障时应该怎么排除</title>
+    <meta name="description" content="逆变电源模块具有高可靠性的特色，目前已被广泛运用于通讯、军工、电力等领域。在运用过程中，可能会遇到一些故障，轻则导致系统无法发动，重则焚毁电路。当逆变电源模块呈现故障怎样呢？ 输入电压过高 针对逆变电源模输入参数反常——输入电压过高。这中反常轻则导致系统无法正常作业，重则会焚毁电路。那么输入电压过高一般是那些原因形成的呢？ 输出端悬空或无负载； 输出端负载过轻，轻于10%的额定负载；" />
+    <meta name="keywords" content="28V直流电源,270V直流电源,400HZ中频电源,航空电源车,大功率直流电源" />
+    <link rel="canonical" href="https://hkdy.nhpwr.com/EN/news/xwzx/122/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://hkdy.nhpwr.com/news/xwzx/122/" />
+    <link rel="alternate" hreflang="en" href="https://hkdy.nhpwr.com/news/xwzx/122/" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="浅析逆变电源模块出现故障时应该怎么排除" />
+    <meta property="og:description" content="逆变电源模块具有高可靠性的特色，目前已被广泛运用于通讯、军工、电力等领域。在运用过程中，可能会遇到一些故障，轻则导致系统无法发动，重则焚毁电路。当逆变电源模块呈现故障怎样呢？ 输入电压过高 针对逆变电源模输入参数反常——输入电压过高。这中反常轻则导致系统无法正常作业，重则会焚毁电路。那么输入电压过高一般是那些原因形成的呢？ 输出端悬空或无负载； 输出端负载过轻，轻于10%的额定负载；" />
+    <meta property="og:url" content="https://hkdy.nhpwr.com/EN/news/xwzx/122/" />
+    <meta name="theme-color" content="#0a1a2f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13 2 4 14h6l-1 8 9-12h-6l1-8Z' fill='%2317b8c8'/></svg>" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="/assets/css/styles.css" rel="stylesheet" />
+    <link href="/assets/css/custom.css" rel="stylesheet" />
+    
+</head>
+<body class="d-flex flex-column h-100">
+<main class="flex-shrink-0">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container px-4">
+            <a class="navbar-brand fw-bolder" href="/EN/index.html">
+                <span class="me-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="#17b8c8"/></svg></span>
+                Nenghua<small class="d-block small text-muted">NENGHUA POWER</small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="/EN/index.html">Home</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Products</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            
+                            <li><a class="dropdown-item" href="/EN/products/270vhkzldy/">270V DC Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/zJnbdy/">28V Portable Start Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/28Vnbdy/">28V DC Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/400HZzpdy/">400Hz / 800Hz Aviation Power</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/JldJcdy/">AC Regulated Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/dldccfdJcsb/">Battery Charge/Discharge Test Equipment</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/sxcnnbq/">Bidirectional Energy Storage Inverter</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/sxzldy/">Bidirectional DC Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/bpdy/">Variable-Frequency Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/ycfdJblq/">Frequency Conversion Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/dglzldy/">High-Power DC Power Supply</a></li>
+                            
+                            <li><a class="dropdown-item" href="/EN/products/addy/">Shore Power Supply</a></li>
+                            
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" href="/EN/products/">All Products</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/EN/news/">News</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/EN/about/">Company</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/EN/contact/">Contact</a></li>
+                    <li class="nav-item">
+                        
+                        <a class="nav-link lang-sw" href="/news/xwzx/122/">中文</a>
+                        
+                    </li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="/EN/contact/">Get a Quote</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+
+<section class="py-5">
+    <div class="container px-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="/EN/">Home</a></li>
+                <li class="breadcrumb-item"><a href="/EN/news/">News</a></li>
+                <li class="breadcrumb-item active">浅析逆变电源模块出现故障时应该怎么排除</li>
+            </ol>
+        </nav>
+        <article class="row gx-5">
+            <div class="col-lg-9">
+                <h1 class="fw-bolder h3">浅析逆变电源模块出现故障时应该怎么排除</h1>
+                <p class="text-muted small mb-4">News · 2019-11-13</p>
+                <div class="news-body">
+                    <div class="show_con">
+<p><strong>逆变电源</strong>模块具有高可靠性的特色，目前已被广泛运用于通讯、军工、电力等领域。在运用过程中，可能会遇到一些故障，轻则导致系统无法发动，重则焚毁电路。当逆变电源模块呈现故障怎样呢？
+输入电压过高
+  针对逆变电源模输入参数反常——输入电压过高。这中反常轻则导致系统无法正常作业，重则会焚毁电路。那么输入电压过高一般是那些原因形成的呢？
+
+输出端悬空或无负载；
+
+输出端负载过轻，轻于10%的额定负载；
+
+输入电压偏高或搅扰电压。
+
+  针对这一类问题，能够经过调整输出端的负载或调整输入电压规模，详细如下所示：
+
+确保输出端不小于少10%的额定负载，若实践电路作业中会有空载现象，就在输出端并接一个额定功率10%的假负载；
+
+替换一个合理规模的输入电压，存在搅扰电压时要考虑在输入端并上TVS管或稳压管。
+
+输出电压过低
+  针对逆变电源模输出参数反常——输出电压过低。这可能会导致全体系统不能正常作业，如微控制器体系统，负载俄然增大，会拉卑微控制器供电电压，容易形成复位。而且逆变电源长时间作业在低输入电压情况下，电路的寿数也会呈现极大的折损。因而输出电压偏低的问题是不容忽视的，那么输出电压过低一般是那些原因形成的呢？
+
+输入电压较低或功率缺乏；
+
+输出线路过长或过细，形成线损过大；
+
+输入端的防反接二极管压降过大；
+
+输入滤波电感过大。
+
+  针对这一类问题，能够经过调整供电或许替换相应的外围电路来改进，详细如下所示：
+
+调高电压或换用功率输入逆变电源；
+
+调整布线，增大导线截面积或缩短导线长度，减小内阻；
+
+换用导通压降小的二极管；
+
+减小滤波电感值或下降电感的内阻。
+
+输出噪声过大
+  针对逆变电源模输出参数反常——输出纹波噪声过大。众所周知，噪声是衡量逆变电源模块好坏的一大要害目标，在运用电路中，模块的规划布局等也会影响输出噪声，那么输出纹波噪声过大一般是那些原因形成的呢？
+
+逆变电源模块与主电路噪声灵敏元件间隔过近；
+
+主电路噪声灵敏元件的逆变电源输入端处未接去耦电容；
+
+多路系统中各单路输出的逆变电源模块之间发生差频搅扰；
+
+地线处理不合理。
+
+  针对这一类问题，能够经过将模块与噪声器材阻隔或在主电路运用去耦电容等计划改进，详细如下：
+
+将逆变电源模块尽可能远离主电路噪声灵敏元件或模块与主电路噪声灵敏元件进行阻隔；
+
+主电路噪声灵敏元件(如：A/D、D/A或MCU等)的逆变电源输入端处接0.1μF去耦电容；
+
+运用一个多路输出的逆变电源模块替代多个单路输出模块差频搅扰；
+选用远端一点接地、减小地线环路面积。
+
+逆变电源耐压不良
+  针对逆变电源模性能参数反常——逆变电源模块的耐压不良。一般，阻隔逆变电源模块的耐压值高达几千伏，但可能在运用或测验过程中呈现不能到达该目标的情况，那么哪些因素会大大下降其耐压才能呢？
+
+耐压测验仪存在开机过冲；
+
+选用模块的阻隔电压值不行；
+
+修理中屡次运用回流焊、热风枪。
+
+  针对这一类问题，可经过标准测验和标准运用两方面改进，详细如下所示：
+
+耐压测验时电压逐渐上调；
+
+选取耐压值较高的逆变电源模块；
+
+焊接逆变电源模块时要选取合适的温度，防止反复焊接，损坏逆变电源模块。</p> </div>
+                </div>
+                <div class="mt-5">
+                    <a class="btn btn-outline-secondary" href="/EN/news/">Back to News</a>
+                </div>
+            </div>
+            <aside class="col-lg-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bolder">Contact Sizing</h3>
+                        <p class="small text-muted">Send your equipment type, specs and application for a sizing recommendation.</p>
+                        <a class="btn btn-primary btn-sm" href="/EN/contact/">Contact</a>
+                    </div>
+                </div>
+            </aside>
+        </article>
+    </div>
+</section>
+
+</main>
+
+<footer class="bg-dark py-5 mt-auto text-light">
+    <div class="container px-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="fw-bolder mb-3">Jinan Nenghua Electromechanical Equipment Co., Ltd.</h5>
+                <p class="text-white-50 small mb-2">R&amp;D, manufacturing and system integration of aviation power, DC supplies, frequency converters, programmable supplies and PV/wind inverters.</p>
+                <p class="text-white-50 small mb-0">Room 1506, Building 1, Lianhe Caifu Plaza, High-tech Zone, Jinan, Shandong, China</p>
+            </div>
+            <div class="col-lg-3">
+                <h6 class="fw-bold mb-3">Products</h6>
+                <ul class="list-unstyled small">
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/270vhkzldy/">270V DC Power Supply</a></li>
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/zJnbdy/">28V Portable Start Power Supply</a></li>
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/28Vnbdy/">28V DC Power Supply</a></li>
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/400HZzpdy/">400Hz / 800Hz Aviation Power</a></li>
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/JldJcdy/">AC Regulated Power Supply</a></li>
+                    
+                    <li><a class="link-light text-white-50" href="/EN/products/dldccfdJcsb/">Battery Charge/Discharge Test Equipment</a></li>
+                    
+                </ul>
+            </div>
+            <div class="col-lg-5">
+                <h6 class="fw-bold mb-3">Contact</h6>
+                <div class="row g-3 align-items-center">
+                    <div class="col-sm-7">
+                        <ul class="list-unstyled small mb-0 text-white-50">
+                            <li class="mb-1"><i class="bi bi-telephone me-2"></i>0531-68684888</li>
+                            <li class="mb-1"><i class="bi bi-phone me-2"></i>Mobile / WeChat：18766446695</li>
+                            <li class="mb-1"><i class="bi bi-whatsapp me-2"></i>WhatsApp：+8618766446695</li>
+                            <li class="mb-1"><i class="bi bi-envelope me-2"></i>18766446695@163.com</li>
+                            <li class="mb-1"><i class="bi bi-clock me-2"></i>Mon–Sat 08:30–18:00 (CST)</li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-5 d-flex gap-3">
+                        <div class="qr-card"><img src="/assets/img/wechat-qr.jpg" alt="WeChat QR" /><span>WeChat</span></div>
+                        <div class="qr-card"><img src="/assets/img/whatsapp-qr.jpg" alt="WhatsApp QR" /><span>WhatsApp</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4 border-secondary" />
+        <div class="row small text-white-50">
+            <div class="col-md-6">© 2026 Jinan Nenghua Electromechanical Equipment Co., Ltd.</div>
+            <div class="col-md-6 text-md-end">
+                <a class="link-light text-white-50 me-2" href="/sitemap.xml">Sitemap</a>
+                <a class="link-light text-white-50 me-2" href="/robots.txt">Robots</a>
+                <a class="link-light text-white-50 me-2" href="/llms.txt">llms.txt</a>
+                <a class="link-light text-white-50" href="/rss.xml">RSS</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="float-contact" id="floatContact">
+    <a class="fc-btn" href="tel:0531-68684888" title="Tel"><i class="bi bi-telephone"></i></a>
+    <a class="fc-btn" href="https://wa.me/8618766446695" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    <button class="fc-btn" id="toTop" title="Top"><i class="bi bi-arrow-up"></i></button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/scripts.js"></script>
+<script>
+(function(){
+  var t=document.getElementById('toTop');
+  if(t)t.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var ph='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><rect width="320" height="220" fill="#e9eef3"/><text x="50%" y="52%" fill="#9fb0bd" font-size="20" text-anchor="middle" font-family="sans-serif">NENHUA</text></svg>';
+  document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&!i.dataset.fb){i.dataset.fb=1;i.src=ph;}},true);
+})();
+</script>
+</body>
+</html>

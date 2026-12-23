@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<header class="hero bg-dark py-5">
+    <div class="container px-4">
+        <div class="row gx-5 align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-5 fw-bolder text-white mb-3">{{ hero_title }}</h1>
+                <p class="lead fw-normal text-white-50 mb-4">{{ hero_desc }}</p>
+                <div class="d-grid gap-3 d-sm-flex">
+                    <a class="btn btn-primary btn-lg px-4" href="{{ prefix }}/products/">{% if lang=='zh' %}浏览产品{% else %}Browse Products{% endif %}</a>
+                    <a class="btn btn-outline-light btn-lg px-4" href="{{ prefix }}/contact/">{% if lang=='zh' %}联系咨询{% else %}Contact Us{% endif %}</a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block text-center">
+                <div class="hero-card"><i class="bi bi-lightning-charge"></i></div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<section class="py-5">
+    <div class="container px-4">
+        <div class="text-center mb-5">
+            <h2 class="fw-bolder">{% if lang=='zh' %}产品中心{% else %}Product Center{% endif %}</h2>
+            <p class="lead text-muted mb-0">{% if lang=='zh' %}航空电源 · 直流电源 · 变频电源 · 可编程电源 · 光伏风力逆变{% else %}Aviation · DC · Frequency Converter · Programmable · PV/Wind Inverter{% endif %}</p>
+        </div>
+        <div class="row gx-4 row-cols-1 row-cols-md-2 row-cols-lg-3">
+            {% for p in featured %}
+            <div class="col mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-img-top bg-light text-center p-3">
+                        {% if p.imgs[0] %}<img src="{{ p.imgs[0] }}" class="img-fluid prod-img" alt="{{ p.title }}" loading="lazy" />
+                        {% else %}<i class="bi bi-box-seam prod-ph"></i>{% endif %}
+                    </div>
+                    <div class="card-body">
+                        <div class="small text-primary mb-1">{{ cat_name(p.cat) }}</div>
+                        <h3 class="h6 fw-bolder mb-2">{{ p.title if lang=='zh' else en_title(p) }}</h3>
+                        <a class="stretched-link" href="{{ prefix }}/products/{{ p.cat }}/{{ p.id }}/">{% if lang=='zh' %}查看详情{% else %}Details{% endif %} →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="py-5 bg-light">
+    <div class="container px-4">
+        <div class="row gx-5 align-items-center">
+            <div class="col-lg-6">
+                <h2 class="fw-bolder mb-3">{% if lang=='zh' %}关于能华机电{% else %}About Nenghua{% endif %}</h2>
+                <p class="text-muted">{{ about_lead }}</p>
+                <ul class="list-unstyled text-muted small">
+                    <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>{% if lang=='zh' %}专注各类电源设备研发、制造与系统集成{% else %}Focused on power supply R&amp;D, manufacturing and integration{% endif %}</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>{% if lang=='zh' %}覆盖航空、工业直流、变频、新能源与测试仪表{% else %}Serving aviation, industrial DC, converter, renewable and instrument fields{% endif %}</li>
+                    <li class="mb-2"><i class="bi bi-check-circle text-primary me-2"></i>{% if lang=='zh' %}支持定制选型、安装调试与售后维护{% else %}Custom sizing, installation, commissioning and after-sales support{% endif %}</li>
+                </ul>
+                <a class="btn btn-outline-primary" href="{{ prefix }}/about/">{% if lang=='zh' %}了解更多{% else %}Learn More{% endif %}</a>
+            </div>
+            <div class="col-lg-6">
+                <div class="row g-3">
+                    {% for n in latest_news %}
+                    <div class="col-12">
+                        <a class="card shadow-sm border-0 text-decoration-none news-card" href="{{ prefix }}/news/{{ n.section }}/{{ n.id }}/">
+                            <div class="card-body">
+                                <div class="small text-muted">{{ n.date }}</div>
+                                <div class="fw-bold text-dark">{{ n.title }}</div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

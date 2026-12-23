@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5" style="background:#f4f7fa">
+    <div class="container px-4">
+        <div class="mb-5">
+            <h1 class="fw-bolder">{{ page_title }}</h1>
+            <p class="lead text-muted mb-0">{{ page_desc }}</p>
+        </div>
+        <div class="row g-4">
+            {% for n in news %}
+            <div class="col-lg-6">
+                <a class="card shadow-sm border-0 text-decoration-none h-100 news-card" href="{{ prefix }}/news/{{ n.section }}/{{ n.id }}/">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between small text-muted mb-2">
+                            <span>{{ section_name(n.section) }}</span><span>{{ n.date }}</span>
+                        </div>
+                        <h2 class="h6 fw-bolder text-dark mb-2">{{ n.title }}</h2>
+                        <p class="small text-muted mb-0">{{ n.desc or n.lead }}</p>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

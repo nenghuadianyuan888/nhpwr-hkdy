@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5" style="background:#f4f7fa">
+    <div class="container px-4">
+        <h1 class="fw-bolder mb-4">{% if lang=='zh' %}常见问题{% else %}FAQ{% endif %}</h1>
+        <div class="row gx-5">
+            <div class="col-lg-9">
+                {% for q in faqs %}
+                <details class="mb-3 card shadow-sm border-0" {% if loop.first %}open{% endif %}>
+                    <summary class="card-body h6 fw-bold mb-0">{{ q.q if lang=='zh' else q.q_en }}</summary>
+                    <div class="card-body pt-0 text-muted small">{{ q.a if lang=='zh' else q.a_en }}</div>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5">
+    <div class="container px-4">
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{{ prefix }}/">{% if lang=='zh' %}首页{% else %}Home{% endif %}</a></li>
+                <li class="breadcrumb-item"><a href="{{ prefix }}/news/">{% if lang=='zh' %}新闻资讯{% else %}News{% endif %}</a></li>
+                <li class="breadcrumb-item active">{{ n.title }}</li>
+            </ol>
+        </nav>
+        <article class="row gx-5">
+            <div class="col-lg-9">
+                <h1 class="fw-bolder h3">{{ n.title }}</h1>
+                <p class="text-muted small mb-4">{{ section_name(n.section) }} · {{ n.date }}</p>
+                <div class="news-body">
+                    {{ body_html|safe }}
+                </div>
+                <div class="mt-5">
+                    <a class="btn btn-outline-secondary" href="{{ prefix }}/news/">{% if lang=='zh' %}返回资讯列表{% else %}Back to News{% endif %}</a>
+                </div>
+            </div>
+            <aside class="col-lg-3">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bolder">{% if lang=='zh' %}联系选型{% else %}Contact Sizing{% endif %}</h3>
+                        <p class="small text-muted">{% if lang=='zh' %}发送设备类型、参数与使用场景，30 分钟内给出选型建议。{% else %}Send your equipment type, specs and application for a sizing recommendation.{% endif %}</p>
+                        <a class="btn btn-primary btn-sm" href="{{ prefix }}/contact/">{% if lang=='zh' %}联系我们{% else %}Contact{% endif %}</a>
+                    </div>
+                </div>
+            </aside>
+        </article>
+    </div>
+</section>
+{% endblock %}

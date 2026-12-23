@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5" style="background:#f4f7fa">
+    <div class="container px-4">
+        <h1 class="fw-bolder mb-4">{% if lang=='zh' %}公司介绍{% else %}Company Profile{% endif %}</h1>
+        <div class="row gx-5">
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body about-body">
+                        {{ body_html|safe }}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body">
+                        <h3 class="h6 fw-bolder mb-3">{% if lang=='zh' %}联系方式{% else %}Contact{% endif %}</h3>
+                        <ul class="list-unstyled small mb-0">
+                            <li class="mb-2">{% if lang=='zh' %}地址{% else %}Address{% endif %}：{{ co.addr if lang=='zh' else co.addr_en }}</li>
+                            <li class="mb-2">{% if lang=='zh' %}电话{% else %}Tel{% endif %}：{{ co.tel }}</li>
+                            <li class="mb-2">{% if lang=='zh' %}手机/微信{% else %}Mobile / WeChat{% endif %}：{{ co.mobile }}</li>
+                            <li class="mb-2">WhatsApp：{{ co.whatsapp }}</li>
+                            <li class="mb-2">Email：{{ co.email }}</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

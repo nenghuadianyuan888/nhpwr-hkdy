@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5 bg-light-subtle" style="background:#f4f7fa">
+    <div class="container px-4">
+        <div class="mb-5">
+            <h1 class="fw-bolder">{{ page_title }}</h1>
+            <p class="lead text-muted mb-0">{{ page_desc }}</p>
+        </div>
+        {% for group in groups %}
+        {% if groups|length > 1 %}
+        <h2 class="h4 fw-bolder mt-4 mb-3">{{ group.cn if lang=='zh' else group.en }}</h2>
+        {% endif %}
+        <div class="row gx-4 row-cols-1 row-cols-md-2 row-cols-lg-3 mb-5">
+            {% for p in group.products %}
+            <div class="col mb-4">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-img-top bg-light text-center p-3">
+                        {% if p.imgs[0] %}<img src="{{ p.imgs[0] }}" class="img-fluid prod-img" alt="{{ p.title }}" loading="lazy" />
+                        {% else %}<i class="bi bi-box-seam prod-ph"></i>{% endif %}
+                    </div>
+                    <div class="card-body">
+                        <h3 class="h6 fw-bolder mb-2">{{ p.title if lang=='zh' else en_title(p) }}</h3>
+                        <a class="stretched-link" href="{{ prefix }}/products/{{ p.cat }}/{{ p.id }}/">{% if lang=='zh' %}查看详情{% else %}Details{% endif %} →</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

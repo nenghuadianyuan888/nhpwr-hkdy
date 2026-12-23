@@ -1,0 +1,29 @@
+/* 能华机电 hkdy.nhpwr.com 自定义样式（Bootstrap 5 基础上扩展） */
+:root{ --brand:#17b8c8; --brand-d:#0e8aa0; --ink:#0a1a2f; }
+body{ padding-top:64px; }
+.navbar-brand small{ font-size:10px; letter-spacing:1px; }
+.lang-sw{ border:1px solid #5b6b7c; border-radius:16px; padding:4px 12px !important; font-size:13px; }
+.hero{ background:linear-gradient(135deg,#0a1a2f 0%,#123a52 55%,#0e8aa0 100%); }
+.hero-card{ width:100%; max-width:340px; height:280px; margin:0 auto; border-radius:24px; background:rgba(255,255,255,.08); display:flex; align-items:center; justify-content:center; }
+.hero-card i{ font-size:96px; color:var(--brand); }
+.prod-img{ max-height:180px; object-fit:contain; }
+.prod-detail-img{ max-height:360px; object-fit:contain; }
+.prod-ph{ font-size:64px; color:#c3cfd9; }
+.prod-ph-lg{ font-size:120px; color:#c3cfd9; }
+.card{ transition:transform .18s ease, box-shadow .18s ease; }
+.card:hover{ transform:translateY(-4px); }
+.news-card .card-body{ min-height:110px; }
+.product-body img, .about-body img, .news-body img{ max-width:100%; height:auto; border-radius:8px; }
+.product-body p, .news-body p{ line-height:1.9; }
+.qr-card{ width:110px; text-align:center; }
+.qr-card img{ width:100px; height:100px; object-fit:cover; border-radius:10px; border:1px solid #e3e9ef; }
+.qr-card span{ display:block; font-size:12px; color:#6b7a89; margin-top:4px; }
+.float-contact{ position:fixed; right:14px; bottom:24px; z-index:1030; display:flex; flex-direction:column; gap:8px; }
+.fc-btn{ width:42px; height:42px; border-radius:50%; background:var(--brand); color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(14,138,160,.4); text-decoration:none; border:0; cursor:pointer; }
+.fc-btn:hover{ background:var(--brand-d); color:#fff; }
+.breadcrumb{ background:transparent; }
+@media (max-width:991.98px){
+  body{ padding-top:58px; }
+  .hero-card{ display:none; }
+  .qr-card img{ width:84px; height:84px; }
+}

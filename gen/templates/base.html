@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="{{ 'zh-CN' if lang=='zh' else 'en' }}">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>{{ title }}</title>
+    <meta name="description" content="{{ desc }}" />
+    {% if keywords %}<meta name="keywords" content="{{ keywords }}" />{% endif %}
+    <link rel="canonical" href="https://{{ host }}{{ prefix }}{{ cur_path }}" />
+    <link rel="alternate" hreflang="zh-CN" href="https://{{ host }}{{ zh_path }}" />
+    <link rel="alternate" hreflang="en" href="https://{{ host }}{{ en_path }}" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="{{ title }}" />
+    <meta property="og:description" content="{{ desc }}" />
+    <meta property="og:url" content="https://{{ host }}{{ prefix }}{{ cur_path }}" />
+    <meta name="theme-color" content="#0a1a2f" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13 2 4 14h6l-1 8 9-12h-6l1-8Z' fill='%2317b8c8'/></svg>" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="/assets/css/styles.css" rel="stylesheet" />
+    <link href="/assets/css/custom.css" rel="stylesheet" />
+    {% for j in jsonld %}<script type="application/ld+json">{{ j|safe }}</script>{% endfor %}
+</head>
+<body class="d-flex flex-column h-100">
+<main class="flex-shrink-0">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container px-4">
+            <a class="navbar-brand fw-bolder" href="{{ prefix }}/{% if lang=='en' %}index.html{% endif %}">
+                <span class="me-1"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="#17b8c8"/></svg></span>
+                {% if lang=='zh' %}能华机电<small class="d-block small text-muted">NENGHUA POWER</small>{% else %}Nenghua<small class="d-block small text-muted">NENGHUA POWER</small>{% endif %}
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navMain">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+                    <li class="nav-item"><a class="nav-link" href="{{ prefix }}/{% if lang=='en' %}index.html{% endif %}">{% if lang=='zh' %}首页{% else %}Home{% endif %}</a></li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">{% if lang=='zh' %}产品中心{% else %}Products{% endif %}</a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            {% for c in cats[:12] %}
+                            <li><a class="dropdown-item" href="{{ prefix }}/products/{{ c.slug }}/">{{ c.cn if lang=='zh' else c.en }}</a></li>
+                            {% endfor %}
+                            <li><hr class="dropdown-divider" /></li>
+                            <li><a class="dropdown-item" href="{{ prefix }}/products/">{% if lang=='zh' %}全部产品{% else %}All Products{% endif %}</a></li>
+                        </ul>
+                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{{ prefix }}/news/">{% if lang=='zh' %}新闻资讯{% else %}News{% endif %}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ prefix }}/about/">{% if lang=='zh' %}公司介绍{% else %}Company{% endif %}</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ prefix }}/contact/">{% if lang=='zh' %}联系我们{% else %}Contact{% endif %}</a></li>
+                    <li class="nav-item">
+                        {% if lang=='zh' %}
+                        <a class="nav-link lang-sw" href="{{ en_path }}">EN</a>
+                        {% else %}
+                        <a class="nav-link lang-sw" href="{{ zh_path }}">中文</a>
+                        {% endif %}
+                    </li>
+                    <li class="nav-item"><a class="btn btn-primary btn-sm ms-lg-2" href="{{ prefix }}/contact/">{% if lang=='zh' %}获取选型方案{% else %}Get a Quote{% endif %}</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+{% block content %}{% endblock %}
+</main>
+
+<footer class="bg-dark py-5 mt-auto text-light">
+    <div class="container px-4">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <h5 class="fw-bolder mb-3">{% if lang=='zh' %}{{ co.name }}{% else %}{{ co.en }}{% endif %}</h5>
+                <p class="text-white-50 small mb-2">{% if lang=='zh' %}航空电源、直流电源、变频电源、可编程电源与光伏/风力逆变设备的研发、制造与系统集成。{% else %}R&amp;D, manufacturing and system integration of aviation power, DC supplies, frequency converters, programmable supplies and PV/wind inverters.{% endif %}</p>
+                <p class="text-white-50 small mb-0">{% if lang=='zh' %}{{ co.addr }}{% else %}{{ co.addr_en }}{% endif %}</p>
+            </div>
+            <div class="col-lg-3">
+                <h6 class="fw-bold mb-3">{% if lang=='zh' %}产品分类{% else %}Products{% endif %}</h6>
+                <ul class="list-unstyled small">
+                    {% for c in cats[:6] %}
+                    <li><a class="link-light text-white-50" href="{{ prefix }}/products/{{ c.slug }}/">{{ c.cn if lang=='zh' else c.en }}</a></li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="col-lg-5">
+                <h6 class="fw-bold mb-3">{% if lang=='zh' %}联系方式{% else %}Contact{% endif %}</h6>
+                <div class="row g-3 align-items-center">
+                    <div class="col-sm-7">
+                        <ul class="list-unstyled small mb-0 text-white-50">
+                            <li class="mb-1"><i class="bi bi-telephone me-2"></i>{{ co.tel }}</li>
+                            <li class="mb-1"><i class="bi bi-phone me-2"></i>{% if lang=='zh' %}手机/微信{% else %}Mobile / WeChat{% endif %}：{{ co.mobile }}</li>
+                            <li class="mb-1"><i class="bi bi-whatsapp me-2"></i>WhatsApp：{{ co.whatsapp }}</li>
+                            <li class="mb-1"><i class="bi bi-envelope me-2"></i>{{ co.email }}</li>
+                            <li class="mb-1"><i class="bi bi-clock me-2"></i>{% if lang=='zh' %}{{ co.hours }}{% else %}{{ co.hours_en }}{% endif %}</li>
+                        </ul>
+                    </div>
+                    <div class="col-sm-5 d-flex gap-3">
+                        <div class="qr-card"><img src="/assets/img/wechat-qr.jpg" alt="{% if lang=='zh' %}微信二维码{% else %}WeChat QR{% endif %}" /><span>{% if lang=='zh' %}微信{% else %}WeChat{% endif %}</span></div>
+                        <div class="qr-card"><img src="/assets/img/whatsapp-qr.jpg" alt="{% if lang=='zh' %}WhatsApp二维码{% else %}WhatsApp QR{% endif %}" /><span>WhatsApp</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <hr class="my-4 border-secondary" />
+        <div class="row small text-white-50">
+            <div class="col-md-6">© {{ year }} {% if lang=='zh' %}{{ co.name }}{% else %}{{ co.en }}{% endif %}</div>
+            <div class="col-md-6 text-md-end">
+                <a class="link-light text-white-50 me-2" href="/sitemap.xml">Sitemap</a>
+                <a class="link-light text-white-50 me-2" href="/robots.txt">Robots</a>
+                <a class="link-light text-white-50 me-2" href="/llms.txt">llms.txt</a>
+                <a class="link-light text-white-50" href="/rss.xml">RSS</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<div class="float-contact" id="floatContact">
+    <a class="fc-btn" href="tel:{{ co.tel }}" title="Tel"><i class="bi bi-telephone"></i></a>
+    <a class="fc-btn" href="https://wa.me/{{ co.whatsapp|replace('+','') }}" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+    <button class="fc-btn" id="toTop" title="Top"><i class="bi bi-arrow-up"></i></button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/assets/js/scripts.js"></script>
+<script>
+(function(){
+  var t=document.getElementById('toTop');
+  if(t)t.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  var ph='data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220"><rect width="320" height="220" fill="#e9eef3"/><text x="50%" y="52%" fill="#9fb0bd" font-size="20" text-anchor="middle" font-family="sans-serif">NENHUA</text></svg>';
+  document.addEventListener('error',function(e){var i=e.target;if(i&&i.tagName==='IMG'&&!i.dataset.fb){i.dataset.fb=1;i.src=ph;}},true);
+})();
+</script>
+</body>
+</html>

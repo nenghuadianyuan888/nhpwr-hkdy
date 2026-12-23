@@ -1,0 +1,30 @@
+name: Daily publish (10 articles/day)
+on:
+  schedule:
+    - cron: "10 1 * * *"
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "文章数量"
+        default: "10"
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: daily-publish
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet jinja2 beautifulsoup4 lxml
+      - name: Generate daily articles and rebuild
+        env:
+          NH_DAILY_N: ${{ github.event.inputs.count || '10' }}
+        run: python3 gen/generator_daily.py
