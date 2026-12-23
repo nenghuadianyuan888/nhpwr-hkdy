@@ -112,6 +112,8 @@ def main():
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         git("remote", "set-url", "origin", f"https://x-access-token:{token}@github.com/{REPO}.git")
+    git("config", "user.name", "nenghuadianyuan888")
+    git("config", "user.email", "18766446695@163.com")
     git("add", ".")
     git("commit", "-m", f"daily: add {len(new_recs)} auto articles {today}")
     git("push", "origin", "main")
