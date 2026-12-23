@@ -481,11 +481,16 @@ on:
         required: false
 permissions:
   contents: write
+  pages: write
+  id-token: write
 concurrency:
   group: daily-publish
   cancel-in-progress: false
 jobs:
   publish:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -505,6 +510,18 @@ jobs:
           LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || '1600' }}
         run: python3 gen/generator_daily.py
+      - name: Stage site files
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='_site' --exclude='gen' --exclude='data' --exclude='raw' --exclude='staging' site/ _site/
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
 """)
 
 # README
