@@ -13,16 +13,24 @@ TPL = os.path.join(ROOT, "gen", "templates")
 HOST = config.HOST
 YEAR = datetime.date.today().year
 
-# 清理旧站点，避免残留已移除的页面
+# 清理旧站点，避免残留已移除的页面；保留已提交的媒体目录 assets/uploads（CI 中 raw/ 不可用）
 if os.path.exists(SITE):
-    shutil.rmtree(SITE)
+    for _sub in ["products", "news", "EN", "about", "contact", "faq"]:
+        _p = os.path.join(SITE, _sub)
+        if os.path.exists(_p):
+            shutil.rmtree(_p)
+    for _f in ["index.html", "sitemap.xml", "sitemap-zh.xml", "sitemap-en.xml", "llms.txt",
+               "rss.xml", "robots.txt", "CNAME", ".nojekyll"]:
+        _p = os.path.join(SITE, _f)
+        if os.path.exists(_p):
+            os.remove(_p)
 for d in ["assets/css", "assets/js", "assets/img", "assets/uploads", "assets/statics", "scripts"]:
     os.makedirs(os.path.join(SITE, d), exist_ok=True)
-# 模板基础样式/脚本（Start Bootstrap Modern Business, MIT）
-_tpl = os.path.join(ROOT, "tpl", "startbootstrap-modern-business", "dist")
-shutil.copy2(os.path.join(_tpl, "css", "styles.css"), os.path.join(SITE, "assets", "css", "styles.css"))
-shutil.copy2(os.path.join(_tpl, "js", "scripts.js"), os.path.join(SITE, "assets", "js", "scripts.js"))
-shutil.copy2(os.path.join(ROOT, "gen", "static", "css", "custom.css"), os.path.join(SITE, "assets", "css", "custom.css"))
+# 模板基础样式/脚本（Start Bootstrap Modern Business, MIT，已固化到受跟踪的 gen/static）
+_static = os.path.join(ROOT, "gen", "static")
+shutil.copy2(os.path.join(_static, "css", "styles.css"), os.path.join(SITE, "assets", "css", "styles.css"))
+shutil.copy2(os.path.join(_static, "js", "scripts.js"), os.path.join(SITE, "assets", "js", "scripts.js"))
+shutil.copy2(os.path.join(_static, "css", "custom.css"), os.path.join(SITE, "assets", "css", "custom.css"))
 
 data = json.load(open(os.path.join(DATA, "site_data.json"), encoding="utf-8"))
 products = data["products"]
@@ -94,8 +102,11 @@ def lead_of(body_html, limit=120):
     txt = re.sub(r"\s+", " ", soup.get_text(" ", strip=True))
     return txt[:limit] + ("…" if len(txt) > limit else "")
 
-# 提取关于我们正文
+# 提取关于我们正文：优先读受跟踪的 data/about_body.html，CI 无 raw/ 时仍保留简介
 def about_body():
+    cached = os.path.join(DATA, "about_body.html")
+    if os.path.exists(cached):
+        return rewrite_assets(open(cached, encoding="utf-8").read())
     fp = os.path.join(RAW, "gyJf", "1.html")
     if not os.path.exists(fp):
         return ""
