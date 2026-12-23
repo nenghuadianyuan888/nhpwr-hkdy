@@ -500,6 +500,10 @@ jobs:
           NH_DAILY_N: ${{ github.event.inputs.count || '10' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || '1600' }}
         run: python3 gen/generator_daily.py
 """)
 
@@ -518,8 +522,18 @@ f"""# {HOST} — {config.COMPANY['name']}
 - `scripts/indexnow.py` IndexNow 推送；`scripts/baidu_push.py` 百度主动推送
 
 ## 无人化更新
-`gen/generator_daily.py` 每日生成 10 篇资讯并重建站点、提交推送；
-由云主机 cron 调度，生成内容追加到 `data/generated_news.jsonl`。
+`.github/workflows/daily-publish.yml` 每天 09:10（北京时间）运行 `gen/generator_daily.py`，
+生成 10 篇资讯并重建站点、提交推送，随后向 IndexNow / 百度主动推送新增链接；内容追加到 `data/generated_news.jsonl`。
+
+### AI 写作后端（OpenAI 兼容）
+生成器优先调用配置的 LLM 接口；未配置或调用失败时自动回退本地长文模板，定时任务不中断。
+在仓库 **Settings → Secrets and variables → Actions** 配置：
+- `LLM_BASE_URL`：兼容端点，如 `https://ark.cn-beijing.volces.com/api/v3`
+- `LLM_MODEL`：模型名（如 `doubao-pro-32k`、`deepseek-chat`、`gpt-4o-mini`）
+- `LLM_API_KEY`：接口密钥
+- `LLM_MAX_TOKENS`：可选，默认 1600
+
+AI 输出会被清洗：剥离脚本/外链，替换旧品牌与旧联系方式，禁止在正文出现电话、微信、邮箱、地址；联系方式统一由页面模板追加。
 
 ## 联系
 电话 {config.COMPANY['tel']} · 微信/手机 {config.COMPANY['mobile']} · WhatsApp {config.COMPANY['whatsapp']} · {config.COMPANY['email']}

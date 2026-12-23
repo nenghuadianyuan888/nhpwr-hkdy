@@ -29,4 +29,8 @@ jobs:
           NH_DAILY_N: ${{ github.event.inputs.count || '10' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MAX_TOKENS: ${{ secrets.LLM_MAX_TOKENS || '1600' }}
         run: python3 gen/generator_daily.py
