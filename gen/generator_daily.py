@@ -125,7 +125,7 @@ def main():
         f.write("\n".join(new_urls) + "\n")
     subprocess.run([sys.executable, os.path.join(SITE, "scripts", "indexnow.py"), "--only-new"], cwd=SITE)
     if os.environ.get("BAIDU_TOKEN"):
-        subprocess.run([sys.executable, os.path.join(SITE, "scripts", "baidu_push.py")], cwd=SITE)
+        subprocess.run([sys.executable, os.path.join(SITE, "scripts", "baidu_push.py"), "--only-new"], cwd=SITE)
     print("完成。")
 
 if __name__ == "__main__":
