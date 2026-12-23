@@ -355,8 +355,8 @@ open(os.path.join(SITE, "rss.xml"), "w", encoding="utf-8").write("\n".join(rss))
 open(os.path.join(SITE, "CNAME"), "w").write(HOST + "\n")
 open(os.path.join(SITE, ".nojekyll"), "w").write("")
 
-# GitHub Pages 部署工作流
-wf_dir = os.path.join(SITE, ".github", "workflows")
+# GitHub Pages 部署工作流（仓库根 .github/workflows，GitHub 才识别）
+wf_dir = os.path.join(ROOT, ".github", "workflows")
 os.makedirs(wf_dir, exist_ok=True)
 open(os.path.join(wf_dir, "deploy.yml"), "w", encoding="utf-8").write(
 """name: Deploy static site to Pages
@@ -429,7 +429,7 @@ jobs:
 """)
 
 # README
-open(os.path.join(SITE, "README.md"), "w", encoding="utf-8").write(
+open(os.path.join(ROOT, "README.md"), "w", encoding="utf-8").write(
 f"""# {HOST} — {config.COMPANY['name']}
 
 静态站点（GitHub Pages），由 jinfeipower.com 整站迁移，含中文根目录与 `/EN` 英文站。
