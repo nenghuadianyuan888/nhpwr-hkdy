@@ -9,7 +9,7 @@ AI 后端（OpenAI 兼容 /chat/completions）通过环境变量配置：
 未配置 LLM_API_KEY 或调用失败时，自动回退到本地长文模板，保证定时任务不中断。
 内容追加到 data/generated_news.jsonl。
 """
-import os, re, json, subprocess, datetime, random, sys, urllib.request, urllib.error
+import os, re, json, subprocess, datetime, random, sys, urllib.request, urllib.error, html as _html
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 GEN = os.path.join(ROOT, "gen")
@@ -46,6 +46,74 @@ for p in products:
         continue
     cn = CATEGORY.get(slug, (slug, slug))[0]
     cats.setdefault(slug, (cn, p["title"]))
+
+# ---------- 站内语料池（无外部模型时的成文素材） ----------
+
+def _scrub_text(t):
+    t = re.sub(r"<[^>]+>", "", t or "")
+    for old, new in SCRUB + list(OLD_CONTACT.items()):
+        t = t.replace(old, new)
+    t = re.sub(r"1[3-9]\d{9}", COMPANY["mobile"], t)
+    t = re.sub(r"[\w.-]+@[\w.-]+\.\w+", COMPANY["email"], t)
+    t = re.sub(r"(电话|手机|微信|QQ|联系)[^，。；、 ]*", "", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+_BAD_SENT = re.compile(r"招聘|经理|地址|梓东|hk28v|jinfei|锦飞|报价|售后热线|传真|告警信号|列柜|熔丝|欠压|过压|开关断")
+_ENUM = re.compile(r"[1-9]\s*[)、.]|：\s*\d|^\s*\d")
+_NEG = re.compile(r"警告功能|缺乏|缺陷|不足|缺点|问题分析|现状|存在以下|不足之处|居高不下|维护工作界面")
+
+def _clean_one(raw):
+    s = _scrub_text(raw)
+    s = re.sub(r"^\s*(?:\d+\s*[.、)）]|[（(]\d+[)）])\s*", "", s)
+    return s.strip(" 、，,：:")
+
+def _sentences(html):
+    text = _scrub_text(html)
+    parts = re.split(r"[。；;]", text)
+    out = []
+    for s in parts:
+        s = _clean_one(s)
+        if len(re.findall(r"\s+", s)) >= 2:
+            continue
+        if 18 <= len(s) <= 130 and "：" not in s and not _BAD_SENT.search(s) and not _ENUM.search(s) and not _NEG.search(s):
+            out.append(s)
+    return out
+
+def _relevant(s, cat_cn):
+    return bool(cat_cn) and cat_cn in s
+
+def _build_pool():
+    by_cat = {}
+    general = []
+    for n in data.get("news", []):
+        if config_excluded(n):
+            continue
+        sents = _sentences(n.get("body_html", ""))
+        if not sents:
+            continue
+        title = _scrub_text(n.get("title", ""))
+        general.extend(sents)
+        for cn, _en in CATEGORY.values():
+            if cn and (cn in title or cn in " ".join(sents)):
+                by_cat.setdefault(cn, [])
+                for s in sents:
+                    if s not in by_cat[cn]:
+                        by_cat[cn].append(s)
+    # 去重保序
+    def dedupe(seq):
+        seen, o = set(), []
+        for s in seq:
+            if s not in seen:
+                seen.add(s); o.append(s)
+        return o
+    return {k: dedupe(v) for k, v in by_cat.items()}, dedupe(general)
+
+def config_excluded(n):
+    from config import news_excluded
+    return news_excluded(n)
+
+NEWS_POOL, GENERAL_POOL = _build_pool()
+_USED_SENTS = set()
 
 ASPECTS = [
     ("选型要点", "在选型时需要结合额定电压、电流容量、频率范围、稳压稳流精度、保护功能与使用场景综合评估"),
@@ -137,15 +205,68 @@ def ai_body(cat_cn, prod, aspect):
     return None
 
 
-# ---------- 本地长文兜底模板 ----------
+# ---------- 本地长文兜底模板（结合站内语料，无外部模型） ----------
 
-def fallback_body(cat_cn, prod, aspect, aspect_desc):
+INTROS = [
+    "{name}长期专注各类电源设备的研发、制造与系统集成。本文围绕{cat}的技术特点、选型思路与使用维护进行说明，供设备采购、工程配套与现场使用参考。",
+    "在供电连续性与可靠性要求较高的工况下，{cat}的选型与配置直接影响整套系统的运行表现。本文由{name}结合工程实践，对{cat}的技术特点、适用场景、选型要点与日常维护作系统梳理。",
+]
+ENDINGS = [
+    "{cat}的合理选型与规范使用，直接影响供电质量与设备长期可靠性。如需具体型号、参数表或配套方案，可通过页面联系方式与{name}销售与技术团队沟通，由工程师结合现场工况给出配置建议与报价。",
+    "综合来看，{cat}需要结合负载特性、配电条件与长期运行规划统筹选配。{name}可根据现场工况提供配套设计、安装调试与售后支持，欢迎就具体需求进一步沟通。",
+]
+
+SELECT_BOILERPLATE = [
+    "选型时建议先明确负载的额定电压、额定电流、功率裕量、频率范围、稳压稳流精度、保护需求以及工作环境温度与安装条件，再确定机型与配置。{aspect}环节应结合现场实际负载特性与长期运行规划综合评估，预留合理的功率与功能裕量。",
+    "落实到具体配置，需要对照负载峰值功率、输入制式、精度要求与安装环境逐项核对，避免容量不足或功能冗余。{aspect}环节建议结合现场负载曲线与后期扩容预期综合判断，为系统长期运行留出余量。",
+    "确定机型前，可先整理负载清单、配电条件与现场约束，再围绕电压、电流、频率、保护与接口逐项比对。{aspect}环节应结合实际工况与使用习惯权衡，必要时由技术人员协助核算参数与配套方案。",
+]
+
+MAINTENANCE_P = [
+    "日常使用中应保持设备通风散热良好，定期检查接线端子、绝缘状态与散热风道；长期停机后建议先空载通电检查，确认无异常再逐步带载运行。出现异响、异味、温升异常或保护动作频繁时，应停机排查，避免带病运行影响负载与设备寿命。",
+    "维护方面，应定期清理散热风道、紧固接线并检查绝缘与显示状态；设备闲置一段时间后重新投用，宜先空载观察输出是否正常，再逐步加载。运行中若出现温升过高、报警频发或输出异常，应及时停机检查并联系技术支持。",
+    "日常巡检可关注散热、接线、指示与运行声音等要点，保持设备周边整洁、通风顺畅；按使用频次安排定期保养，重点检查连接可靠性与保护功能是否有效。发现异常应先停机再排查，不宜在故障状态下长时间带载运行。",
+]
+
+def _esc(s):
+    return _html.escape(s, quote=False)
+
+def _pick(pool, slot, k, cat_cn=None):
+    """按槽位轮换取未用过的相关语料句，避免当日文章之间重复。"""
+    pool = [s for s in (pool or []) if _relevant(s, cat_cn)]
+    if not pool:
+        return []
+    n = len(pool); out = []; off = slot % n; j = off
+    while len(out) < k and j < off + n:
+        s = pool[j % n]
+        if s not in _USED_SENTS:
+            _USED_SENTS.add(s); out.append(s)
+        j += 1
+    if len(out) < k:
+        out += [pool[(off + x) % n] for x in range(k - len(out))]
+    return out
+
+def fallback_body(cat_cn, prod, aspect, aspect_desc, slot=0):
     c = COMPANY
+    cat_pool = NEWS_POOL.get(cat_cn, [])
+    tech = _pick(cat_pool, slot, 1, cat_cn)
+    scene = _pick(cat_pool, slot + 3, 2, cat_cn)
+    select = _pick(cat_pool, slot + 6, 1, cat_cn)
+
+    intro = INTROS[slot % len(INTROS)].format(name=c["name"], cat=cat_cn)
+    ending = ENDINGS[slot % len(ENDINGS)].format(name=c["name"], cat=cat_cn)
+    select_b = SELECT_BOILERPLATE[slot % len(SELECT_BOILERPLATE)].format(aspect=aspect)
+    maint_p = MAINTENANCE_P[slot % len(MAINTENANCE_P)]
+
+    tech_p = f"<p>{_esc(tech[0])}</p>" if tech else ""
+    scene_ps = "".join(f"<p>{_esc(s)}</p>" for s in scene)
+    select_p = f"<p>{_esc(select[0])}</p>" if select else ""
+
     return (
         f"<h2>一、概述</h2>"
-        f"<p>{c['name']}长期专注各类电源设备的研发、制造与系统集成。本文围绕{cat_cn}的技术特点、"
-        f"选型思路与使用维护进行说明，供设备采购、工程配套与现场使用参考。{cat_cn}面向对供电稳定性、"
-        f"可靠性与连续运行能力要求较高的工况，可在电压、电流、频率与接口形式上按现场需求配套设计。</p>"
+        f"<p>{intro}</p>"
+        f"<p>{cat_cn}面向对供电稳定性、可靠性与连续运行能力要求较高的工况，"
+        f"可在电压、电流、频率、控制方式与接口形式上按现场需求配套设计。</p>"
         f"<h2>二、技术特点</h2>"
         f"<ul>"
         f"<li>采用闭环控制实现稳定输出，电压、电流波动控制在较小范围内，适合负载变化较多的场合。</li>"
@@ -153,10 +274,10 @@ def fallback_body(cat_cn, prod, aspect, aspect_desc):
         f"<li>结构以模块化、标准化为基础，便于维护更换；柜体散热与接线布置兼顾现场安装与检修空间。</li>"
         f"<li>可根据工况定制输入输出规格、控制方式与通信接口，适配不同配电与测试系统。</li>"
         f"</ul>"
+        f"{tech_p}"
         f"<h2>三、选型要点</h2>"
-        f"<p>{aspect_desc}。选型时建议先明确负载的额定电压、额定电流、功率裕量、频率范围、"
-        f"稳压稳流精度、保护需求以及工作环境温度与安装条件，再确定机型与配置。{aspect}环节应结合"
-        f"现场实际负载特性与长期运行规划综合评估，预留合理的功率与功能裕量。</p>"
+        f"<p>{aspect_desc}。{select_b}</p>"
+        f"{select_p}"
         f"<ul>"
         f"<li>确认输出电压、电流与功率是否覆盖负载峰值，并留有一定余量。</li>"
         f"<li>核对输入电源制式、频率、相数与现场配电是否一致。</li>"
@@ -164,17 +285,14 @@ def fallback_body(cat_cn, prod, aspect, aspect_desc):
         f"<li>评估安装空间、散热条件、噪声要求以及后续扩容可能。</li>"
         f"</ul>"
         f"<h2>四、应用场景</h2>"
+        f"{scene_ps}"
         f"<p>{cat_cn}可服务于工业直流供电、装备检修、测试试验、新能源变换及配套保障等多种场合。"
-        f"典型产品包括：{prod}。设备可与配电屏、负载、控制系统及检测仪表协同组成完整供电方案，"
+        f"典型产品包括：{_esc(prod)}。设备可与配电屏、负载、控制系统及检测仪表协同组成完整供电方案，"
         f"满足不同行业对电源连续性与稳定性的要求。</p>"
         f"<h2>五、维护保养</h2>"
-        f"<p>日常使用中应保持设备通风散热良好，定期检查接线端子、绝缘状态与散热风道；"
-        f"长期停机后建议先空载通电检查，确认无异常再逐步带载运行。出现异响、异味、温升异常或"
-        f"保护动作频繁时，应停机排查，避免带病运行影响负载与设备寿命。</p>"
+        f"<p>{maint_p}</p>"
         f"<h2>六、结语</h2>"
-        f"<p>{cat_cn}的合理选型与规范使用，直接影响供电质量与设备长期可靠性。如需具体型号、"
-        f"参数表或配套方案，可通过页面联系方式与{c['name']}销售与技术团队沟通，"
-        f"由工程师结合现场工况给出配置建议与报价。</p>"
+        f"<p>{ending}</p>"
     )
 
 
@@ -187,8 +305,8 @@ def contact_p(cat_cn):
     )
 
 
-def build_body(cat_cn, prod, aspect, aspect_desc):
-    body = ai_body(cat_cn, prod, aspect) or fallback_body(cat_cn, prod, aspect, aspect_desc)
+def build_body(cat_cn, prod, aspect, aspect_desc, slot=0):
+    body = ai_body(cat_cn, prod, aspect) or fallback_body(cat_cn, prod, aspect, aspect_desc, slot)
     body = _scrub_html(body)
     # 联系方式统一由模板追加，避免 AI 编造
     body += contact_p(cat_cn)
@@ -224,7 +342,7 @@ def main():
             i += 1; continue
         sec = SECTIONS[i % len(SECTIONS)]
         prod = clean_name(prod_title)
-        body = build_body(cat_cn, prod, aspect, desc)
+        body = build_body(cat_cn, prod, aspect, desc, len(new_recs))
         rec = {
             "id": str(start_id + len(new_recs)),
             "section": sec,
