@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """hkdy.nhpwr.com 站点配置（由 jinfeipower.com 整站迁移，济南能华机电设备有限公司）。"""
+import os
 
 HOST = "hkdy.nhpwr.com"
 REPO = "nhpwr-hkdy"
@@ -88,17 +89,52 @@ SCRUB = [
     ("锦飞", COMPANY["short"]),
 ]
 
+# 整图旧品牌/旧电话促销长图与旧品牌车辆图：站点不引用、不打包
+# 以 basename 包含下列数字段匹配，避免改路径后失配
+IMAGE_BLACKLIST = {
+    # 2024-10-26 蓝色促销长图（旧电话 135-8317-0082）
+    "1729910894643663", "1729911655894814", "1729911704599775", "1729921472522602",
+    "1729926241981492", "1729926280948114", "1729926298325334", "1729926473485736",
+    # 2024-10-27 蓝色促销长图（旧电话 135-8317-0082）
+    "1729995360994717", "1729997429260444", "1729998836275568", "1729998970889956",
+    "1729999088377430", "1729999188346214", "1730011700630025", "1730011803803620",
+    "1730012758575025", "1730014619729025",
+    # 旧品牌厢式车（车身白字“锦飞电源”+旧手机号）
+    "1524277607782", "1524277612903771",
+    # 2020 横版旧品牌 banner（锦飞电源设备 + 138-6418-8801）
+    "15863994361004153812",
+}
+
+def is_blacklisted(src):
+    if not src:
+        return False
+    base = os.path.basename(src)
+    return any(tok in base for tok in IMAGE_BLACKLIST)
+
 # 旧电话/手机/邮箱/地址/QQ（仅在保留正文时替换为新信息）
 OLD_CONTACT = {
     "0531-88275356": COMPANY["tel"],
     "0531-59836557": COMPANY["tel"],
     "59836557": COMPANY["tel"],
     "88275356": COMPANY["tel"],
+    "0531-59508006": COMPANY["tel"],
+    "0531－59508006": COMPANY["tel"],
+    "59508006": COMPANY["tel"],
     "13864188801": COMPANY["mobile"],
     "13583170082": COMPANY["mobile"],
     "135-8317-0082": COMPANY["mobile"],
+    "13854188980": COMPANY["mobile"],
     "jnjf168@126.com": COMPANY["email"],
+    "山东省济南市天桥区梓东大道299号": COMPANY["addr"],
     "山东省济南市天桥区308国道北梓东大道1号": COMPANY["addr"],
+    "www.hk28v.com": HOST,
+    "hk28v.com": HOST,
     "www.jinfeipower.com": HOST,
     "翟经理": "销售经理",
 }
+
+# 过时的招聘类资讯（旧 HR 帖，不再发布）
+EXCLUDE_NEWS_TITLE = ("招聘",)
+
+def news_excluded(n):
+    return any(t in (n.get("title") or "") for t in EXCLUDE_NEWS_TITLE)

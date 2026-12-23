@@ -34,7 +34,7 @@ shutil.copy2(os.path.join(_static, "css", "custom.css"), os.path.join(SITE, "ass
 
 data = json.load(open(os.path.join(DATA, "site_data.json"), encoding="utf-8"))
 products = data["products"]
-news = data["news"]
+news = [n for n in data["news"] if not config.news_excluded(n)]
 
 # 每日 AI 生成的资讯（无人化追加）
 _gen_news = os.path.join(DATA, "generated_news.jsonl")
@@ -53,6 +53,7 @@ def scrub_text(t):
         t = t.replace(old, new)
     for old, new in config.OLD_CONTACT.items():
         t = t.replace(old, new)
+    t = re.sub(r"0531[－\-]0531[－\-]?", config.COMPANY["tel"], t)
     return t
 
 EXCLUDE_CATS = {"Jrwm"}
@@ -61,10 +62,19 @@ for p in products:
     p["title"] = scrub_text(p["title"])
     p["desc"] = scrub_text(p["desc"])
     p["kw"] = scrub_text(p["kw"])
+    p["imgs"] = [i for i in p.get("imgs", []) if not config.is_blacklisted(i)]
+    if not p["imgs"]:
+        sp = BeautifulSoup(p.get("body_html") or "", "lxml")
+        for im in sp.find_all("img"):
+            s = im.get("src") or ""
+            if s and not config.is_blacklisted(s):
+                p["imgs"] = [s]
+                break
 for n in news:
     n["title"] = scrub_text(n["title"])
     n["desc"] = scrub_text(n["desc"])
     n["kw"] = scrub_text(n["kw"])
+    n["imgs"] = [i for i in n.get("imgs", []) if not config.is_blacklisted(i)]
 
 cat_map = {}
 for p in products:
@@ -91,10 +101,21 @@ def rewrite_assets(body_html):
     body_html = re.sub(r'src="/Uploads/', 'src="/assets/uploads/', body_html)
     body_html = re.sub(r'src="/Statics/', 'src="/assets/statics/', body_html)
     body_html = body_html.replace('src="http://www.jinfeipower.com/Wscms/Uploads/', 'src="/assets/uploads/')
+    # 剔除整图旧品牌/旧电话图片，并清理留下的空标签
+    soup = BeautifulSoup(body_html, "lxml")
+    for im in soup.find_all("img"):
+        src = im.get("src") or im.get("data-src") or ""
+        if config.is_blacklisted(src):
+            im.decompose()
+    for tag in soup.find_all(["p", "div", "span", "li", "section"]):
+        if not tag.get_text(strip=True) and not tag.find(["img", "a", "table"]):
+            tag.decompose()
+    body_html = str(soup)
     for old, new in config.SCRUB:
         body_html = body_html.replace(old, new)
     for old, new in config.OLD_CONTACT.items():
         body_html = body_html.replace(old, new)
+    body_html = re.sub(r"0531[－\-]0531[－\-]?", config.COMPANY["tel"], body_html)
     return body_html
 
 def lead_of(body_html, limit=120):
@@ -283,22 +304,64 @@ def resync_assets():
 
 resync_assets()
 
-def copy_tree(src_rel, dst_rel):
-    src = os.path.join(RAW, src_rel)
+# ---------- 素材白名单打包（只保留正文/卡片实际引用的图，剔除未引用与黑名单旧品牌图） ----------
+def _collect_refs():
+    uploads, statics = set(), set()
+
+    def scan(html):
+        if not html:
+            return
+        sp = BeautifulSoup(html, "lxml")
+        for im in sp.find_all("img"):
+            s = im.get("src") or im.get("data-src") or ""
+            if config.is_blacklisted(s):
+                continue
+            if "/assets/uploads/" in s:
+                uploads.add(s.split("/assets/uploads/", 1)[1])
+            elif "/assets/statics/" in s:
+                statics.add(s.split("/assets/statics/", 1)[1])
+
+    for p in products:
+        scan(" ".join(p.get("imgs", [])))
+        scan(rewrite_assets(p["body_html"]))
+    for n in news:
+        scan(" ".join(n.get("imgs", [])))
+        scan(rewrite_assets(n["body_html"]))
+    scan(ABOUT_BODY)
+    return uploads, statics
+
+UPLOAD_REFS, STATIC_REFS = _collect_refs()
+CLEANED = os.path.join(ROOT, "gen", "static", "uploads")
+
+def _copy_whitelist(refs, dst_rel, raw_roots):
     dst = os.path.join(SITE, dst_rel)
-    if not os.path.exists(src):
+    os.makedirs(dst, exist_ok=True)
+    for rel in refs:
+        cleaned = os.path.join(CLEANED, rel)
+        cands = [cleaned] + [os.path.join(RAW, r, rel) for r in raw_roots]
+        src = next((c for c in cands if os.path.exists(c) and os.path.getsize(c) > 0), None)
+        if not src:
+            continue
+        op = os.path.join(dst, rel)
+        os.makedirs(os.path.dirname(op), exist_ok=True)
+        shutil.copy2(src, op)
+
+def _prune(dst_rel, keep):
+    dst = os.path.join(SITE, dst_rel)
+    if not os.path.isdir(dst):
         return
-    for dp, _, fns in os.walk(src):
+    for dp, _, fns in os.walk(dst):
         for fn in fns:
             sp = os.path.join(dp, fn)
-            rel = os.path.relpath(sp, src)
-            op = os.path.join(dst, rel)
-            os.makedirs(os.path.dirname(op), exist_ok=True)
-            shutil.copy2(sp, op)
+            rel = os.path.relpath(sp, dst)
+            if rel not in keep:
+                os.remove(sp)
 
-copy_tree("Wscms/Uploads", "assets/uploads")
-copy_tree("Uploads", "assets/uploads")
-copy_tree("Statics", "assets/statics")
+_copy_whitelist(UPLOAD_REFS, "assets/uploads", ["Wscms/Uploads", "Uploads"])
+_copy_whitelist(STATIC_REFS, "assets/statics", ["Statics"])
+_prune("assets/uploads", UPLOAD_REFS)
+_prune("assets/statics", STATIC_REFS)
+print(f"whitelist assets: {len(UPLOAD_REFS)} uploads, {len(STATIC_REFS)} statics")
 # 二维码
 os.makedirs(os.path.join(SITE, "assets", "img"), exist_ok=True)
 shutil.copy2(os.path.join(ROOT, "gen", "static", "img", "wechat-qr.jpg"),
