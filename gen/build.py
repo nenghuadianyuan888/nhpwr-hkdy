@@ -498,6 +498,8 @@ jobs:
       - name: Generate daily articles and rebuild
         env:
           NH_DAILY_N: ${{ github.event.inputs.count || '10' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BAIDU_TOKEN: ${{ secrets.BAIDU_TOKEN }}
         run: python3 gen/generator_daily.py
 """)
 
