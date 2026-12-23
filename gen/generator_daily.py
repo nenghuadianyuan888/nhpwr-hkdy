@@ -26,9 +26,18 @@ def save(recs):
 
 data = json.load(open(os.path.join(DATA, "site_data.json"), encoding="utf-8"))
 products = data["products"]
+try:
+    from config import CATEGORY
+except ImportError:
+    CATEGORY = {}
+# slug -> 中文名；排除招聘类
 cats = {}
 for p in products:
-    cats.setdefault(p["cat"], p["title"])
+    slug = p["cat"]
+    if slug == "Jrwm":
+        continue
+    cn = CATEGORY.get(slug, (slug, slug))[0]
+    cats.setdefault(slug, (cn, p["title"]))
 
 ASPECTS = [
     ("选型要点", "在选型时需要结合额定电压、电流容量、频率范围、稳压稳流精度、保护功能与使用场景综合评估"),
@@ -70,8 +79,7 @@ def main():
     new_recs = []
     i = 0
     while len(new_recs) < DAILY_N:
-        cat, prod_title = pool[i % len(pool)]
-        cat_cn = cat
+        slug, (cat_cn, prod_title) = pool[i % len(pool)]
         aspect, desc = ASPECTS[i % len(ASPECTS)]
         title = f"{cat_cn}：{aspect}与应用说明"
         if title in used:
