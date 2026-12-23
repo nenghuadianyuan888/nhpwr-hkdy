@@ -95,6 +95,8 @@ OLD_CONTACT = {
     "59836557": COMPANY["tel"],
     "88275356": COMPANY["tel"],
     "13864188801": COMPANY["mobile"],
+    "13583170082": COMPANY["mobile"],
+    "135-8317-0082": COMPANY["mobile"],
     "jnjf168@126.com": COMPANY["email"],
     "山东省济南市天桥区308国道北梓东大道1号": COMPANY["addr"],
     "www.jinfeipower.com": HOST,
