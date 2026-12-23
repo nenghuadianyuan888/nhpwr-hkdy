@@ -49,13 +49,21 @@ ASPECTS = [
 SECTIONS = ["xwzx", "cpzs", "xwzx", "qyfc", "cpzs"]
 DAILY_N = int(os.environ.get("NH_DAILY_N", "10"))
 
+def clean_name(t):
+    """把源站关键词串/品牌尾缀的产品标题收敛为干净的产品名。"""
+    t = (t or "").strip()
+    t = t.split("_")[0].strip()
+    t = re.sub(r"[-–—]\s*(能华机电航空电源|航空电源|锦飞.*)$", "", t).strip()
+    return t or "电源设备"
+
 def body_html(cat_cn, aspect_desc, prod_title):
+    prod = clean_name(prod_title)
     return (
         f"<p>济南能华机电设备有限公司专注各类电源设备的研发、制造与系统集成。"
         f"本文围绕{cat_cn}相关技术与应用进行说明，供选型与使用参考。</p>"
         f"<p>{aspect_desc}。针对不同工况，设备可在电压、电流、频率、接口形式上进行配套设计，"
         f"并可按现场条件提供安装调试与售后维护支持。</p>"
-        f"<p>典型产品包括：{prod_title}。设备输出稳定、保护齐全，适用于对供电连续性与可靠性要求较高的场合。</p>"
+        f"<p>典型产品包括：{prod}。设备输出稳定、保护齐全，适用于对供电连续性与可靠性要求较高的场合。</p>"
         f"<p>如需{cat_cn}的具体型号、参数表或选型方案，请通过电话 0531-68684888、微信/手机 18766446695、"
         f"WhatsApp +8618766446695 或邮件 18766446695@163.com 联系我们，工作时间内给出配置建议与报价。</p>"
     )
@@ -67,7 +75,7 @@ def main():
     recs = load()
     today = datetime.date.today().isoformat()
     today_count = sum(1 for r in recs if r["date"] == today)
-    if today_count >= DAILY_N:
+    if today_count >= DAILY_N and not os.environ.get("NH_FORCE"):
         print(f"今日已生成 {today_count} 篇，跳过。")
         return
 
