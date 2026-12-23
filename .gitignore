@@ -4,3 +4,5 @@ staging/
 __pycache__/
 *.pyc
 site/new-urls.txt
+home.html
+sitemaps.xml
